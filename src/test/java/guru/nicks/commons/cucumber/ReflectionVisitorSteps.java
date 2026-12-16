@@ -211,15 +211,14 @@ public class ReflectionVisitorSteps {
                 .allMatch(Optional::isPresent);
 
         // Check specific results by type
-        assertThat(resultsByType.get(TestString.class))
-                .as("resultsByType.get(TestString.class)")
-                .contains("TestString");
-        assertThat(resultsByType.get(TestInteger.class))
-                .as("resultsByType.get(TestInteger.class)")
-                .contains("TestInteger");
-        assertThat(resultsByType.get(TestBoolean.class))
-                .as("resultsByType.get(TestBoolean.class)")
-                .contains("TestBoolean");
+        assertThat(resultsByType)
+                .as("resultsByType")
+                .hasEntrySatisfying(TestString.class, value -> assertThat(value).contains("TestString"))
+                .hasEntrySatisfying(TestInteger.class, value -> assertThat(value).contains("TestInteger"))
+                .hasEntrySatisfying(TestBoolean.class, value -> assertThat(value).contains("TestBoolean"));
+    }
+
+    public interface UnrelatedMarker {
     }
 
     // Test classes
@@ -258,9 +257,6 @@ public class ReflectionVisitorSteps {
     public static class UnrelatedBase {
     }
 
-    public interface UnrelatedMarker {
-    }
-
     public static class UnrelatedChild extends UnrelatedBase implements UnrelatedMarker {
     }
 
@@ -296,11 +292,10 @@ public class ReflectionVisitorSteps {
     }
 
     /**
-     * Registers visit(UnrelatedBase) BEFORE visit(UnrelatedMarker): the method scan is breadth-first from the
-     * visitor class itself up, so the own visit(UnrelatedBase) registers before the superclass's
-     * visit(UnrelatedMarker) - for UnrelatedChild (assignable to both unrelated ancestors) the first-registered
-     * method must win. Splitting across classes keeps the order deterministic: getDeclaredMethods order within
-     * a single class is JVM-specific.
+     * Registers visit(UnrelatedBase) BEFORE visit(UnrelatedMarker): the method scan is breadth-first from the visitor
+     * class itself up, so the own visit(UnrelatedBase) registers before the superclass's visit(UnrelatedMarker) - for
+     * UnrelatedChild (assignable to both unrelated ancestors) the first-registered method must win. Splitting across
+     * classes keeps the order deterministic: getDeclaredMethods order within a single class is JVM-specific.
      */
     public static class BaseFirstVisitor extends MarkerMethodVisitor {
 
@@ -311,8 +306,8 @@ public class ReflectionVisitorSteps {
     }
 
     /**
-     * Declares the marker-ancestor visit method that {@link BaseFirstVisitor} registers SECOND (superclass
-     * methods are scanned after the subclass's own).
+     * Declares the marker-ancestor visit method that {@link BaseFirstVisitor} registers SECOND (superclass methods are
+     * scanned after the subclass's own).
      */
     public static class MarkerMethodVisitor extends ReflectionVisitor<String> {
 
@@ -323,8 +318,8 @@ public class ReflectionVisitorSteps {
     }
 
     /**
-     * Registers visit(UnrelatedMarker) BEFORE visit(UnrelatedBase) - reverse of {@link BaseFirstVisitor},
-     * pinning that dispatch follows registration order, not type specificity.
+     * Registers visit(UnrelatedMarker) BEFORE visit(UnrelatedBase) - reverse of {@link BaseFirstVisitor}, pinning that
+     * dispatch follows registration order, not type specificity.
      */
     public static class MarkerFirstVisitor extends BaseMethodVisitor {
 

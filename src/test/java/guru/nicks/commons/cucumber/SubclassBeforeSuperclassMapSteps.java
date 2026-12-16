@@ -306,9 +306,9 @@ public class SubclassBeforeSuperclassMapSteps {
 
     @Then("their hash codes should be equal")
     public void theirHashCodesShouldBeEqual() {
-        assertThat(map.hashCode())
+        assertThat(map)
                 .as("map.hashCode()")
-                .isEqualTo(anotherMap.hashCode());
+                .hasSameHashCodeAs(anotherMap);
     }
 
     @Then("the map should equal the plain map")
@@ -421,7 +421,7 @@ public class SubclassBeforeSuperclassMapSteps {
     @Then("map should maintain thread-safe consistency")
     public void verifyConsistency() {
         assertThat(map).hasSize(2);
-        assertThat(map.get(String.class)).isNotNull();
+        assertThat(map).containsKey(String.class);
     }
 
     /**
